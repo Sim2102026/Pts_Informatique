@@ -78,6 +78,6 @@ Kenney 图片取自用户提供的 New Platformer Pack 1.1，授权 CC0；原授
 
 ## 验证
 
-运行：python -m pytest -q
+运行：python -m unittest discover tests
 本版测试结果：109 passed。
 同时检查了门入口与 Boss 房间画面。Windows 本机运行尚未验证；真实 PostgreSQL 连接未验证（存读档场景使用测试替身验证）。

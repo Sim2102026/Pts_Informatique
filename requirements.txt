@@ -1,3 +1,2 @@
 pygame-ce
-pytest
 psycopg[binary]>=3,<4
