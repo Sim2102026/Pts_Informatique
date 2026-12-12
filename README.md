@@ -1,119 +1,94 @@
+# Platformer : jeu de plateforme 2D en Python
 
-# Test d'intégration:
+Projet Technique Spécialisé Informatique (ISEP, groupe GR02) : Samuel Huang, Simon Beilin Melseaux, Yulun Du, Zitong Zhu.
 
-## 1. Objectif
+Le joueur incarne une grenouille ninja qui traverse un long niveau : il évite ou écrase des ennemis, ramasse des fruits et des cœurs, puis entre dans une porte pour affronter le boss, le Roi Slime. Quand le boss est vaincu, un trophée apparaît : le toucher gagne la partie.
 
-Ce cahier valide, par des tests d'intégration, que les fonctionnalités principales visibles dans le projet s'enchaînent correctement.
+## Installation
 
-L'application est un jeu-vidéo développé sur python avec ses bibliothèques.Il sera une interférence graphique.
-Pour le faire fonctionner, il faudra avoir installer les paquets nécessaires comme pygame,os,unittest,psycopg2....
+Il faut Python 3.10 ou plus récent. Dans un terminal ouvert dans le dossier du projet :
 
-Sinon avec un IDE, l'installation se fait plus facilement sur votre ordinateur.
-Puis il faudra lancer le jeu dans avec le fichier "main.py" (dans un ide de préférence)
-L'utilisateur aura la possibilité de contrôler le joueur avec les flèches directionnelles du clavier. La touche «f» permettra à l'utilisateur de voir les hitbox qui sont des carrés en rouge.
-Nous avions dit dans nos spécifications qu'il sera possiible de l'exécuter sur ordinateur. Il sera possible de l'exécuter sur tous les systèmes d'exploitation.
-
-Lorsque l'utilisateur lance le programme main.py, il fait appel au fichier `jeu.py`. Le fichier `jeu.py` rassemblent l'ensemble des fonctionnalités permisisent par l'utilisateur dont les intéractions se feront par `Niveau.py`, `Joueur.py`, `Camera.py`, les menus et les vies.
-
-> Dans le projet, il y de nombreux tests unitaires effectués par les concepteurs. Toutes les classes en possèdent.
-
-## 2. Tutoriel : fonctionnement attendu
-
-### Étape 1 — Lancement
-1. Installer les dépendances via votre IDE (...) ou taper ses commandes sur dans le termnial de votre environnement virtuel:
 ```bash
-  pip install pygame
-  pip install psycopg2
-  pip install unittest
+python3 -m venv .venv
+source .venv/bin/activate          # Windows : .venv\Scripts\activate
+pip install -r requirements.txt    # installe pygame-ce et psycopg
 ```
-2. Lancer `python main.py`.
-3.  Une fenêtre s'ouvre
-4. Le jeu doit afficher le menu d'accueil avec 3 options (Jouer, Sauvegardes, quitter).
 
-**Attendu :** L'utilisateur « le jeu » avec les options « Jouer », « Sauvegardes » et « Quitter ».
+`unittest` n'a pas besoin d'être installé : il fait partie de Python.
 
-### Étape 2 — Démarrer une partie
-1. Dans le menu d'accueil, l'option « Jouer » est sélectionnée.
-2. Appuyer sur Entrée ou Espace.
-3. Le niveau est construit depuis `CARTE_LONGUE`.
-4. Le joueur apparaît sur une case.
+Autre possibilité : `python3 lancer_jeu.py` crée l'environnement, installe les dépendances et lance le jeu tout seul.
 
-**Attendu :** L'état du jeu passe de `accueil` à `jeu`.
+## Lancer le jeu
 
-### Étape 3 — Se déplacer et sauter
-1. Utiliser la flèche gauche pour aller à gauche.
-2. Utiliser la flèche droite pour aller à droite.
-3. Utiliser Espace ou flèche du haut pour sauter
-4. Le joueur doit être soumis à la gravité (modifiable dans class joueur).
-5. Les plateformes doivent empêcher le joueur de les traverser.
-6. La caméra doit suivre horizontalement le joueur.
+```bash
+python3 main.py
+```
 
-**Attendu :** déplacement, saut, collisions et caméra fonctionnent ensemble.
+`python3 demo_boss.py` ouvre directement la salle du boss (pratique pour une démonstration).
 
-### Étape 4 — Collecter un fruit et avoir un score
-1. Voir un fruit.
-2. Le toucher et gagner des points.
-3. Le fruit disparaît.
-4. Le score augmente de `POINTS_FRUIT` (10 dans `config.py`).
+## Commandes
 
-**Attendu :** collision + logique de score + suppression du sprite sont cohérentes.
+| Touche | Action |
+| --- | --- |
+| Flèches gauche / droite | Courir |
+| Espace ou flèche du haut | Sauter |
+| Flèche du haut devant la porte | Entrer dans la salle du boss |
+| Flèches haut / bas, puis Entrée | Choisir dans un menu |
+| Échap | Quitter (la partie est sauvegardée) |
 
-### Étape 5 — Gérer les ennemis
-1. Toucher un ennemi par le côté.
-2. Le joueur perd une vie.
-3. Après un coup, une période d'invincibilité est active.
-4. Si le joueur tombe sur l'ennemi, l'ennemi disparaît et le joueur rebondit.
-5. Le score augmente de 10.
+Le menu d'accueil propose : **Jouer**, **Sauvegardes** et **Quitter**.
 
-**Attendu :** les deux types de collision produisent des résultats différents.
+## Règles
 
-### Étape 6 — Gérer les soins
-1. Le joueur perd une vie.
-2. Il atteint un cœur.
-3. Une vie est restaurée si le joueur n'est pas déjà au maximum.
-4. Le cœur disparaît seulement si le soin a réellement été appliqué.
+- Le joueur a 3 vies, affichées en cœurs en haut à droite ; le score est en haut à gauche.
+- Un fruit rapporte 10 points, un ennemi écrasé 50 points, le boss 300 points.
+- Toucher un ennemi par le côté ou tomber dans un trou fait perdre une vie. Un cœur ramassé rend une vie (3 au maximum).
+- Le boss ne peut être touché que lorsqu'il est fatigué (il devient vert) : il faut lui sauter sur la tête 3 fois.
 
-**Attendu :** la vie ne dépasse jamais 3.
+## Sauvegardes (PostgreSQL)
 
-### Étape 7 — Chute et réapparition
-1. Faire tomber le joueur dans un trou.
-2. Une vie est retirée.
-3. Le joueur revient à la position initale.
+Le jeu propose 5 emplacements de sauvegarde. Pendant la partie, il sauvegarde automatiquement toutes les 5 secondes et quand on quitte.
 
-**Attendu :** la chute est traitée comme une perte de vie et non comme une fermeture du jeu.
+Les sauvegardes sont stockées dans une base PostgreSQL, à laquelle le jeu se connecte avec la bibliothèque psycopg. Il faut indiquer l'adresse de la base dans la variable `DATABASE_URL` avant de lancer le jeu :
 
-### Étape 8 — Victoire
-1. Atteindre le trophée d'arrivée.
-2. Le jeu passe à l'état `fin`.
-3. Le menu de fin indique la victoire.
-4. Le score final est affiché.
+```bash
+# Mac / Linux
+export DATABASE_URL="postgresql://postgres:motdepasse@localhost:5432/platformer"
+# Windows PowerShell
+$env:DATABASE_URL="postgresql://postgres:motdepasse@localhost:5432/platformer"
+```
 
-**Attendu :** le parcours se termine normalement.
+La table est créée automatiquement au premier lancement (voir `schema.sql`). Sans base configurée, le jeu se lance quand même, mais rien n'est sauvegardé.
 
-### Étape 9 — Le Boss
-1. A la fin du niveau, une porte
-2. Entrer en appuyant par la flèche du haut
-3. Fondu noir
-4. Salle du boss
-5. Le boss a des points de vies et se déplace
-6. Le joueur peut sauter sur le boss
-7. Le boss perd de la vie jusqu'à 0
-8. Fin du jeu quand le boss vaincu
+## Tests
 
-### Étape 10 — Choix d'un emplacement, sauvegarde automatique et reprise
-1. Depuis le menu principal, choisir « Jouer » ou « Sauvegardes ».
-2. Le sélecteur affiche les cinq emplacements (1 à 5), avec le niveau et le score pour les slots occupés.
-3. Choisir un slot vide pour démarrer une nouvelle partie, ou un slot occupé pour reprendre cette partie.
-4. Pendant la partie, le jeu enregistre automatiquement toutes les 5 secondes dans le seul slot actif.
-5. Revenir au menu et sélectionner « Sauvegardes » pour choisir une autre partie.
+```bash
+python3 -m unittest discover tests
+```
 
-**Attendu :** les cinq emplacements sont indépendants. Le chargement d'un slot restaure la position, les vies et le score ; l'écriture dans un slot ne modifie pas les quatre autres.
+Les tests unitaires (module `unittest`) sont dans le dossier `tests/`, un fichier par classe. Ils s'exécutent sans ouvrir de fenêtre. Le scénario de test d'intégration, à suivre à la main, est décrit dans `Test_d'intégration.md`.
 
-### Étape 11— Défaite et rejouer
-1. Amener les vies à zéro.
-2. Le jeu passe à l'écran de défaite.
-3. Choisir « Rejouer ».
-4. Un nouveau niveau et un nouveau joueur sont créés.
-5. Le score revient à 0 et les vies à 3.
+## Organisation du code
 
-**Attendu :** une nouvelle partie est indépendante de la précédente.
+| Fichier | Rôle |
+| --- | --- |
+| `main.py` | Point d'entrée : crée le `Jeu` et le lance |
+| `jeu.py` | Classe `Jeu` : boucle de jeu, états (accueil, sauvegardes, jeu, fin), collisions |
+| `entite.py` | Classe mère `Entite` : gravité, déplacement, collisions, animation |
+| `joueur.py`, `ennemi.py`, `piece.py` | Classes filles d'`Entite` |
+| `menu.py` | Classe mère `Menu` et ses filles `MenuAccueil`, `MenuFin`, `MenuSauvegardes` |
+| `niveau.py`, `carte_longue.py` | Construction du niveau à partir d'une carte en texte |
+| `salle_boss.py`, `boss.py`, `porte.py` | Salle du boss (hérite de `Niveau`), boss et porte |
+| `camera.py` | Caméra qui suit le joueur |
+| `affichage_sante.py`, `soin.py` | Cœurs de vie affichés et cœurs à ramasser |
+| `plateforme.py`, `arrivee.py` | Blocs de terrain et trophée |
+| `db.py`, `schema.sql` | Sauvegardes PostgreSQL |
+| `musique.py` | Fonctions pour jouer la musique de `Assets/Music` (pas encore appelées par le jeu) |
+| `config.py`, `outils.py` | Réglages et chargement des images |
+
+Le dossier `Objets/` contient une première version du code, qui n'est plus utilisée par le jeu.
+
+## Images et sons
+
+- [Pixel Adventure](https://pixelfrog-assets.itch.io/pixel-adventure-1) de Pixel Frog : personnages, fruits, terrain, trophée.
+- Images [Kenney](https://kenney.nl) : cœurs, porte, Roi Slime.
