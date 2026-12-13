@@ -1,9 +1,5 @@
 # Porte de fin de niveau et boss Slime : installation et envoi
 
-Basé sur le commit de la branche test de Sim2102026/Pts_Informatique :
-704994d4a5721cdd23051d83a1a42efd558a6c7e (23/11/2026).
-Ce paquet de code n'a pas encore été envoyé (commit) sur le dépôt GitHub distant.
-
 ## Comportement du jeu
 
 - Dans la longue carte d'origine, l'arrivée de la colonne 156 est remplacée par une porte Kenney. Se tenir au sol à côté de la porte et appuyer sur ↑ pour entrer.

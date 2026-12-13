@@ -123,6 +123,5 @@ pip install -r requirements.txt
 ### Étape 12 — Musique
 1. Au lancement d'une partie, la musique du niveau démarre.
 2. À l'entrée dans la salle du boss, la musique change.
-3. La touche **M** coupe ou remet la musique.
 
 **Attendu :** le jeu reste jouable même si le son n'est pas disponible.
