@@ -88,7 +88,7 @@ Les tests unitaires (module `unittest`) sont dans le dossier `tests/`, un fichie
 | `affichage_sante.py`, `soin.py` | Cœurs de vie affichés et cœurs à ramasser |
 | `plateforme.py`, `arrivee.py` | Blocs de terrain et trophée |
 | `db.py`, `schema.sql` | Sauvegardes SQLite (fichier local) |
-| `musique.py` | Fonctions pour jouer la musique de `Assets/Music` (pas encore appelées par le jeu) |
+| `musique.py` | Fonctions pour jouer la musique de `Assets/Music`|
 | `config.py`, `outils.py` | Réglages et chargement des images |
 
 Le dossier `Objets/` contient une première version du code, qui n'est plus utilisée par le jeu.
