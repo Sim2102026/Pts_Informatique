@@ -66,6 +66,14 @@ class Jeu:
         self.reessayer_boss = False
         musique.jouer(0)
 
+    def afficher_message(self, texte, duree=2.0):
+        self.message = texte
+        self.message_restant = duree
+
+    def reprendre_partie(self):
+        self.menu_depuis_jeu = False
+        self.etat = "jeu"
+
     def porte_proche(self):
         return next((p for p in self.niveau.portes if p.proche(self.joueur)), None)
 
@@ -104,8 +112,11 @@ class Jeu:
         if action in ("Jouer", "Sauvegardes"):
             self.ouvrir_menu_sauvegardes()
         elif action == "Retour":
-            self.etat = "accueil"
-            self.menu = MenuAccueil()
+            if self.menu_depuis_jeu:
+                self.reprendre_partie()  # on revient au jeu, rien n'est changé
+            else:
+                self.etat = "accueil"
+                self.menu = MenuAccueil()
         elif isinstance(action, str) and action.startswith("Slot "):
             try:
                 slot = int(action.split("|", 1)[0].replace("Slot", "").strip())
@@ -117,6 +128,10 @@ class Jeu:
                 self.joueur.score = self.score_entree_boss
                 self.entrer_salle_boss(restaurer_vies=True)
                 self.reessayer_boss = False
+                self.menu_depuis_jeu = False
+                self.message = ""
+                self.message_restant = 0.0
+
             else:
                 self.nouvelle_partie()
             self.temps_depuis_sauvegarde = 0.0
@@ -125,16 +140,28 @@ class Jeu:
             self.sauvegarder_automatiquement()
             self.en_cours = False
 
-    def ouvrir_menu_sauvegardes(self):
-        """Affiche les cinq emplacements depuis le menu principal."""
+    def ouvrir_menu_sauvegardes(self, depuis_jeu=False):
+        """Affiche les cinq emplacements.
+
+        depuis_jeu=False : depuis le menu principal.
+        depuis_jeu=True  : pendant la partie (touche S). Le jeu est en pause ;
+        "Retour" ou Échap reprend la partie, choisir un slot la remplace.
+        """
         emplacements = {slot: None for slot in range(1, 6)}
         if self.sauvegarde_disponible:
             try:
                 emplacements = db.lister_sauvegardes()
             except Exception:
                 self.sauvegarde_disponible = False
+        if depuis_jeu and not self.sauvegarde_disponible:
+            # Sans base de données, il n'y a aucune sauvegarde à relancer :
+            # on reste dans la partie et on prévient le joueur.
+            self.afficher_message("Sauvegardes indisponibles (base non configurée)")
+            return False
+        self.menu_depuis_jeu = depuis_jeu
         self.menu = MenuSauvegardes(emplacements)
         self.etat = "slots"
+        return True
 
     def selectionner_sauvegarde(self, slot):
         """Charge le slot choisi ou démarre une nouvelle partie dans ce slot vide."""
@@ -171,6 +198,19 @@ class Jeu:
         self.etat = "jeu"
         return True
 
+    def sauvegarder_dans_slot(self, slot):
+        if not 1 <= slot <= 5:
+            return False
+        ancien_slot, ancien_etat = self.slot_actif, self.etat
+        self.slot_actif, self.etat = slot, "jeu"
+        ok = self.sauvegarder_automatiquement()
+        self.etat = ancien_etat
+        if ok:
+            self.afficher_message(f"Partie sauvegardée dans le slot {slot}")
+        else:
+            self.slot_actif = ancien_slot
+            self.afficher_message("Sauvegarde impossible")
+            return ok
     def sauvegarder_automatiquement(self):
         """Met à jour automatiquement le slot actif, sans toucher aux autres."""
         if (not self.sauvegarde_disponible or self.etat != "jeu"
@@ -206,15 +246,27 @@ class Jeu:
                 self.en_cours = False
             elif evenement.type == pygame.KEYDOWN:
                 if evenement.key == pygame.K_ESCAPE:
-                    self.sauvegarder_automatiquement()
-                    self.en_cours = False
+                    if self.etat == "slots" and self.menu_depuis_jeu:
+                        self.reprendre_partie()  # Échap ferme la liste, ne quitte pas
+                    else:
+                        self.sauvegarder_automatiquement()
+                        self.en_cours = False
                 elif self.etat == "jeu":
                     if self.transition is not None:
+                        continue
+                    if evenement.key == pygame.K_s:
+                        self.ouvrir_menu_sauvegardes(depuis_jeu=True)
                         continue
                     if evenement.key == pygame.K_UP and self.commencer_entree():
                         continue
                     if evenement.key in (pygame.K_SPACE, pygame.K_UP):
                         self.joueur.sauter()
+                elif (self.etat == "slots" and self.menu_depuis_jeu
+                      and evenement.key == pygame.K_s):
+                    # S dans la liste : sauvegarder dans le slot surligné, puis reprendre
+                    if self.menu.selection < 5:
+                        self.sauvegarder_dans_slot(self.menu.selection + 1)
+                        self.reprendre_partie()
                 else:
                     # Dans un menu : c'est le menu qui décide quoi faire de la touche
                     action = self.menu.gerer_touche(evenement.key)
@@ -238,6 +290,8 @@ class Jeu:
             return               # dans un menu, le jeu est "en pause"
 
         dt = min(self.horloge.get_time() / 1000 or 1 / config.FPS, 0.05)
+       # if self.message_restant > 0:
+           # self.message_restant = max(0.0, self.message_restant - dt)
         if self.transition is not None:
             avant = self.transition
             self.transition += dt
@@ -281,8 +335,16 @@ class Jeu:
         couleur = (240, 228, 205) if self.scene == "salle_boss" else (40, 40, 60)
         image = self.police.render(texte, True, couleur)
         self.ecran.blit(image, (15, 12))
+        rappel = pygame.font.Font(None, 24).render("S : sauvegardes", True, couleur)
+        self.ecran.blit(rappel, (15, 46))
+
         self.affichage_sante.dessiner(self.ecran, self.joueur, y=10)
         police = pygame.font.Font(None, 26)
+        if self.message_restant > 0:
+            image = pygame.font.Font(None, 26).render(self.message, True, (255, 245,210))
+            fond = image.get_rect(center=(config.LARGEUR // 2, config.HAUTEUR -140)).inflate(24, 16)
+            pygame.draw.rect(self.ecran, (35, 30, 50), fond, border_radius=8)
+            self.ecran.blit(image, image.get_rect(center=fond.center))
         if self.scene == "salle_boss":
             self.niveau.dessiner_infos(self.ecran, police)
         elif self.porte_proche():
