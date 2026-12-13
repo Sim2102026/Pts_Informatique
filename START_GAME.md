@@ -12,9 +12,6 @@ Décompresser `game_launchers.zip` et placer les quatre fichiers qu'il contient 
 - `lancer_jeu.py`
 - `START_GAME.md`
 
-Sur le site de GitHub : choisir la branche test → Add file → Upload files → envoyer les fichiers ci-dessus → Commit changes.
-Ne pas envoyer le ZIP lui-même, et ne pas envoyer le dossier extérieur avec les fichiers.
-Les lanceurs n'ont pas encore été envoyés sur GitHub.
 
 ## Avant de lancer
 
@@ -42,8 +39,6 @@ Si un message indique que le fichier n'a pas l'autorisation de s'exécuter :
 - revenir dans le Finder et double-cliquer à nouveau sur le fichier.
 
 On peut aussi taper `bash` suivi d'une espace dans le Terminal, faire glisser `Lancer_Mac.command`, puis appuyer sur Entrée pour l'exécuter directement, sans modifier les autorisations.
-
-Un fichier envoyé sur GitHub par le site web ou téléchargé de nouveau peut perdre son autorisation d'exécution : il suffit alors de refaire les étapes ci-dessus.
 
 ## Commandes du jeu
 
