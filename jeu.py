@@ -19,11 +19,13 @@ from menu import MenuAccueil, MenuFin, MenuSauvegardes
 from affichage_sante import AffichageSante
 from salle_boss import SalleBoss
 import db
+import musique
 
 
 class Jeu:
     def __init__(self):
         pygame.init()
+        musique.initialiser(0.5)
         self.ecran = pygame.display.set_mode((config.LARGEUR, config.HAUTEUR))
         pygame.display.set_caption(config.TITRE)
         self.horloge = pygame.time.Clock()
@@ -62,6 +64,7 @@ class Jeu:
         self.transition = None
         self.score_entree_boss = 0
         self.reessayer_boss = False
+        musique.jouer(0)
 
     def porte_proche(self):
         return next((p for p in self.niveau.portes if p.proche(self.joueur)), None)
@@ -89,6 +92,7 @@ class Jeu:
         self.camera = Camera(config.LARGEUR, self.niveau.largeur)
         self.camera.update(self.joueur)
         self.temps_depuis_sauvegarde = 0.0
+        musique.jouer(1)
 
     def finir_partie(self, gagne):
         self.reessayer_boss = self.scene == "salle_boss" and not gagne
