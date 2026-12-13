@@ -1,63 +1,65 @@
-# Windows / Mac 启动完整 test 游戏
+# Lancer le jeu complet sous Windows / Mac
 
-本包只添加启动器，不修改 main.py、jeu.py 或游戏逻辑。
-默认启动 main.py（完整游戏，包括菜单、长地图和 Boss），不是只运行 Boss 演示。
+Ce paquet ajoute seulement des lanceurs : il ne modifie ni `main.py`, ni `jeu.py`, ni la logique du jeu.
+Par défaut, il démarre `main.py` (le jeu complet, avec les menus, la longue carte et le boss), et non la seule démonstration du boss.
 
-## 添加到项目 / GitHub
+## Ajouter les lanceurs au projet / à GitHub
 
-解压 game_launchers.zip，把里面四个文件放在 test 分支的项目根目录，和 main.py、requirements.txt 放在一起：
+Décompresser `game_launchers.zip` et placer les quatre fichiers qu'il contient à la racine du projet (branche test), à côté de `main.py` et de `requirements.txt` :
 
-- Lancer_Windows.bat
-- Lancer_Mac.command
-- lancer_jeu.py
-- START_GAME.md
+- `Lancer_Windows.bat`
+- `Lancer_Mac.command`
+- `lancer_jeu.py`
+- `START_GAME.md`
 
-在 GitHub 网页：切换 test → Add file → Upload files → 上传以上文件 → Commit changes。
-不要上传 ZIP 本身，不要把外层文件夹一起上传。
-启动器还没有上传到 GitHub。
+Sur le site de GitHub : choisir la branche test → Add file → Upload files → envoyer les fichiers ci-dessus → Commit changes.
+Ne pas envoyer le ZIP lui-même, et ne pas envoyer le dossier extérieur avec les fichiers.
+Les lanceurs n'ont pas encore été envoyés sur GitHub.
 
-## 运行前
+## Avant de lancer
 
-1. 电脑需要安装 Python 3.10 或更新版本；建议 Python 3.12。
-   官方下载：https://www.python.org/downloads/
-   Windows 安装时勾选 Add python.exe to PATH。
-2. 下载 GitHub 的完整 test 项目并解压到电脑上的普通文件夹。
-   如果是下载 ZIP，必须先解压，不能直接在 ZIP 里运行。
-3. 不要仅下载这四个启动器：游戏 .py、Assets 和 requirements.txt 都需要保留。
-4. 第一次启动需要联网下载依赖。之后依赖未变化时直接启动，不会每次重复安装。
+1. Python 3.10 ou plus récent doit être installé sur l'ordinateur ; Python 3.12 est recommandé.
+   Téléchargement officiel : https://www.python.org/downloads/
+   Sous Windows, cocher « Add python.exe to PATH » pendant l'installation.
+2. Télécharger le projet complet (branche test) depuis GitHub et le décompresser dans un dossier ordinaire.
+   Si le projet est téléchargé en ZIP, il faut d'abord le décompresser : on ne peut pas le lancer depuis l'intérieur du ZIP.
+3. Ne pas télécharger seulement ces quatre lanceurs : les fichiers `.py` du jeu, dossier `Assets` et `requirements.txt` doivent rester présents.
+4. Le premier lancement demande une connexion Internet pour télécharger les dépendances. Ensuite, tant que les dépendances ne changent pas, le jeu démarre directement, sans réinstallation.
 
 ## Windows
 
-双击 Lancer_Windows.bat。
-首次启动会创建 .venv-game 并安装 requirements.txt 里的依赖，然后自动打开完整游戏菜单。
-出现报错时窗口会保留，截图最后的错误信息即可。
+Double-cliquer sur `Lancer_Windows.bat`.
+Au premier lancement, il crée le dossier `.venv-game`, installe les dépendances de `requirements.txt`, puis ouvre automatiquement le menu du jeu complet.
+En cas d'erreur, la fenêtre reste ouverte : il suffit de faire une capture d'écran du dernier message d'erreur.
 
 ## macOS
 
-双击 Lancer_Mac.command，会打开 Terminal 并启动游戏。
-如果提示没有执行权限：
+Double-cliquer sur `Lancer_Mac.command` : cela ouvre le Terminal et démarre le jeu.
+Si un message indique que le fichier n'a pas l'autorisation de s'exécuter :
 
-- 打开 Terminal，输入 chmod +x 后加一个空格；
-- 把 Lancer_Mac.command 拖进 Terminal，再按 Enter；
-- 回到 Finder，再双击该文件。
+- ouvrir le Terminal, taper `chmod +x` suivi d'une espace ;
+- faire glisser `Lancer_Mac.command` dans le Terminal, puis appuyer sur Entrée ;
+- revenir dans le Finder et double-cliquer à nouveau sur le fichier.
 
-也可以在 Terminal 输入 bash 后加一个空格，拖入 Lancer_Mac.command，按 Enter 直接运行，无需修改权限。
+On peut aussi taper `bash` suivi d'une espace dans le Terminal, faire glisser `Lancer_Mac.command`, puis appuyer sur Entrée pour l'exécuter directement, sans modifier les autorisations.
 
-从 GitHub 网页上传/重新下载可能丢失可执行权限，此时重复上面的步骤即可。
+Un fichier envoyé sur GitHub par le site web ou téléchargé de nouveau peut perdre son autorisation d'exécution : il suffit alors de refaire les étapes ci-dessus.
 
-## 游戏操作
+## Commandes du jeu
 
-- 菜单：上下选择，Enter 确认。
-- Jouer → 选择任意存档位开始。
-- 左右箭头移动，空格/↑跳跃。
-- 关底站在门旁，↑进入 Boss 房；向右走触发战斗。
-- Boss 疲劳时踩头，击败后收集奖杯。
-- Esc 退出。
+- Menus : flèches haut / bas pour choisir, Entrée pour valider.
+- Jouer → choisir n'importe quel emplacement de sauvegarde pour commencer.
+- Flèches gauche / droite pour se déplacer, Espace ou flèche du haut pour sauter.
+- À la fin du niveau, se placer près de la porte et appuyer sur la flèche du haut pour entrer dans la salle du boss ; avancer vers la droite déclenche le combat.
+- Quand le boss est fatigué, lui sauter sur la tête. Une fois vaincu, ramasser le trophée.
+- S : ouvrir la liste des sauvegardes pendant la partie.
+- Suppr (ou Retour arrière sur Mac) : effacer le slot choisi dans la liste des sauvegardes, à presser deux fois pour confirmer.
+- Échap : quitter.
 
-## 可选终端命令
+## Commandes facultatives dans le terminal
 
-在项目文件夹打开终端。
-Windows：
+Ouvrir un terminal dans le dossier du projet.
+Windows :
 
 ```bat
 Lancer_Windows.bat
@@ -65,7 +67,7 @@ Lancer_Windows.bat --boss
 Lancer_Windows.bat --check
 ```
 
-Mac：
+Mac :
 
 ```bash
 bash Lancer_Mac.command
@@ -73,19 +75,19 @@ bash Lancer_Mac.command --boss
 bash Lancer_Mac.command --check
 ```
 
---boss 只用于直接试打；--check 安装并检查导入，不打开游戏窗口。
+`--boss` sert uniquement à essayer directement le combat ; `--check` installe les dépendances et vérifie les imports sans ouvrir la fenêtre du jeu.
 
-## 自动处理与限制
+## Fonctionnement automatique et limites
 
-- 启动器自动切换到项目目录，支持路径含空格。
-- 依赖和 Python 环境放在项目内的 .venv-game，不修改电脑全局 Python 包。
-- requirements.txt 更新后，下次启动会重新安装依赖。
-- .venv-game 是自动生成的本机环境，不要上传到 GitHub，也不要在 Windows 与 Mac 之间复制这个文件夹；每台电脑首次自行生成。
-- 换系统或环境损坏时，只删除 .venv-game，再双击启动器重新生成。
-- 只安装 Python 的包，不安装 PostgreSQL 服务。存档沿用现有 DATABASE_URL 配置。未配置时仍可开始游戏，但无法持久存档。
-- 不需要安装 IDE / PyCharm。
+- Le lanceur se place automatiquement dans le dossier du projet et accepte les chemins contenant des espaces.
+- Les dépendances et l'environnement Python sont rangés dans `.venv-game`, à l'intérieur du projet : les paquets Python globaux de l'ordinateur ne sont pas modifiés.
+- Si `requirements.txt` est mis à jour, les dépendances sont réinstallées au lancement suivant.
+- `.venv-game` est un environnement local généré automatiquement : ne pas l'envoyer sur GitHub, et ne pas copier ce dossier entre Windows et Mac ; chaque ordinateur le génère lui-même au premier lancement.
+- En cas de changement de système ou d'environnement endommagé, supprimer uniquement `.venv-game`, puis double-cliquer de nouveau sur le lanceur pour le régénérer.
+- Seuls des paquets Python sont installés ; aucun serveur de base de données n'est nécessaire. Les sauvegardes utilisent SQLite : un fichier local `platformer.db` créé automatiquement dans le dossier de données de l'utilisateur, sans aucune configuration.
+- Il n'est pas nécessaire d'installer un IDE / PyCharm.
 
-## 验证范围
+## Périmètre de vérification
 
-已在 Linux 的全新虚拟环境中验证：自动安装全部依赖、完整 main.py 实际渲染后正常退出、--boss 实际渲染后正常退出、从其他工作目录调用启动器、第二次启动不重复安装。
-Mac 的 Bash 脚本语法已检查；Windows 批处理代码已检查，但本次没有 Windows 或 macOS 真机，双击启动和系统权限提示尚未在真机验证。
+Vérifié sous Linux dans un environnement virtuel neuf : installation automatique de toutes les dépendances, `main.py` complet affiché puis fermé normalement, `--boss` affiché puis fermé normalement, appel du lanceur depuis un autre dossier de travail, et second lancement sans réinstallation.
+La syntaxe du script Bash pour Mac a été vérifiée ; le code du fichier batch Windows a été relu, mais aucun Windows ni macOS réel n'était disponible cette fois : le lancement par double-clic et les messages d'autorisation du système n'ont pas été testés sur de vraies machines.

@@ -11,7 +11,7 @@ Il faut Python 3.10 ou plus récent. Dans un terminal ouvert dans le dossier du 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
-pip install -r requirements.txt    # installe pygame-ce et psycopg
+pip install -r requirements.txt    # installe pygame-ce
 ```
 
 `unittest` n'a pas besoin d'être installé : il fait partie de Python.
@@ -35,6 +35,8 @@ python3 main.py
 | Flèche du haut devant la porte | Entrer dans la salle du boss |
 | Flèches haut / bas, puis Entrée | Choisir dans un menu |
 | Échap | Quitter (la partie est sauvegardée) |
+| S (pendant la partie) | Ouvrir la liste des sauvegardes : Entrée charge le slot, S sauvegarde dans le slot choisi, Échap reprend la partie |
+| Suppr ou Retour arrière (liste des sauvegardes) | Effacer le slot choisi (à presser deux fois pour confirmer) |
 
 Le menu d'accueil propose : **Jouer**, **Sauvegardes** et **Quitter**.
 
@@ -45,20 +47,23 @@ Le menu d'accueil propose : **Jouer**, **Sauvegardes** et **Quitter**.
 - Toucher un ennemi par le côté ou tomber dans un trou fait perdre une vie. Un cœur ramassé rend une vie (3 au maximum).
 - Le boss ne peut être touché que lorsqu'il est fatigué (il devient vert) : il faut lui sauter sur la tête 3 fois.
 
-## Sauvegardes (PostgreSQL)
+## Sauvegardes (SQLite)
 
 Le jeu propose 5 emplacements de sauvegarde. Pendant la partie, il sauvegarde automatiquement toutes les 5 secondes et quand on quitte.
 
-Les sauvegardes sont stockées dans une base PostgreSQL, à laquelle le jeu se connecte avec la bibliothèque psycopg. Il faut indiquer l'adresse de la base dans la variable `DATABASE_URL` avant de lancer le jeu :
+Les sauvegardes sont stockées dans une base SQLite (module `sqlite3`, fourni avec Python) : un simple fichier sur l'ordinateur, sans serveur, sans identifiant et sans variable d'environnement à définir. Le fichier `platformer.db` et la table sont créés automatiquement au premier lancement (voir `schema.sql`), dans le dossier de données de l'utilisateur :
 
-```bash
-# Mac / Linux
-export DATABASE_URL="postgresql://postgres:motdepasse@localhost:5432/platformer"
-# Windows PowerShell
-$env:DATABASE_URL="postgresql://postgres:motdepasse@localhost:5432/platformer"
-```
+| Système | Emplacement du fichier |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\Platformer\platformer.db` |
+| macOS | `~/Library/Application Support/Platformer/platformer.db` |
+| Linux | `~/.local/share/Platformer/platformer.db` |
 
-La table est créée automatiquement au premier lancement (voir `schema.sql`). Sans base configurée, le jeu se lance quand même, mais rien n'est sauvegardé.
+La variable facultative `PLATFORMER_DB` permet d'indiquer un autre fichier (utile pour les tests).
+
+Pour effacer une sauvegarde, ouvrir la liste des emplacements, choisir le slot avec les flèches puis appuyer deux fois sur Suppr (Retour arrière sur Mac). Pour tout effacer, fermer le jeu et supprimer le fichier `platformer.db`.
+
+Si le fichier est inaccessible, le jeu se lance quand même, mais rien n'est sauvegardé.
 
 ## Tests
 
@@ -82,7 +87,7 @@ Les tests unitaires (module `unittest`) sont dans le dossier `tests/`, un fichie
 | `camera.py` | Caméra qui suit le joueur |
 | `affichage_sante.py`, `soin.py` | Cœurs de vie affichés et cœurs à ramasser |
 | `plateforme.py`, `arrivee.py` | Blocs de terrain et trophée |
-| `db.py`, `schema.sql` | Sauvegardes PostgreSQL |
+| `db.py`, `schema.sql` | Sauvegardes SQLite (fichier local) |
 | `musique.py` | Fonctions pour jouer la musique de `Assets/Music` (pas encore appelées par le jeu) |
 | `config.py`, `outils.py` | Réglages et chargement des images |
 
