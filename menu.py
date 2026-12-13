@@ -129,6 +129,7 @@ class MenuSauvegardes(Menu):
     def lignes_infos(self):
         return ["Entrée : charger le slot choisi ou commencer une nouvelle partie"]
 
+
     def dessiner(self, ecran):
         voile = pygame.Surface((config.LARGEUR, config.HAUTEUR), pygame.SRCALPHA)
         voile.fill((0, 0, 0, 205))

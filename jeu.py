@@ -31,7 +31,7 @@ class Jeu:
         self.horloge = pygame.time.Clock()
         self.en_cours = True
         # La sauvegarde est automatique : un checkpoint est écrit de manière périodique.
-        self.intervalle_sauvegarde = 5.0
+        self.intervalle_sauvegarde = 1.0
         self.temps_depuis_sauvegarde = 0.0
         self.sauvegarde_disponible = False
         self.slot_actif = None
@@ -65,6 +65,9 @@ class Jeu:
         self.score_entree_boss = 0
         self.reessayer_boss = False
         musique.jouer(0)
+        self.menu_depuis_jeu=False
+        self.message= ""
+        self.message_restant=0.0
 
     def afficher_message(self, texte, duree=2.0):
         self.message = texte
@@ -128,9 +131,7 @@ class Jeu:
                 self.joueur.score = self.score_entree_boss
                 self.entrer_salle_boss(restaurer_vies=True)
                 self.reessayer_boss = False
-                self.menu_depuis_jeu = False
-                self.message = ""
-                self.message_restant = 0.0
+
 
             else:
                 self.nouvelle_partie()
@@ -156,7 +157,7 @@ class Jeu:
         if depuis_jeu and not self.sauvegarde_disponible:
             # Sans base de données, il n'y a aucune sauvegarde à relancer :
             # on reste dans la partie et on prévient le joueur.
-            self.afficher_message("Sauvegardes indisponibles (base non configurée)")
+            self.afficher_message("Sauvegardes indisponibles (fichier de sauvegarde inaccessible)")
             return False
         self.menu_depuis_jeu = depuis_jeu
         self.menu = MenuSauvegardes(emplacements)
@@ -290,8 +291,8 @@ class Jeu:
             return               # dans un menu, le jeu est "en pause"
 
         dt = min(self.horloge.get_time() / 1000 or 1 / config.FPS, 0.05)
-       # if self.message_restant > 0:
-           # self.message_restant = max(0.0, self.message_restant - dt)
+        if self.message_restant > 0:
+            self.message_restant = max(0.0, self.message_restant - dt)
         if self.transition is not None:
             avant = self.transition
             self.transition += dt

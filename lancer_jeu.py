@@ -49,7 +49,7 @@ def preparer_python():
     dernier = marqueur.read_text(encoding="utf-8").strip() if marqueur.exists() else ""
 
     verification = subprocess.run(
-        [str(python), "-c", "import pygame, psycopg"],
+        [str(python), "-c", "import pygame, sqlite3"],
         cwd=str(RACINE), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     if dernier != empreinte or verification.returncode != 0:
@@ -57,7 +57,7 @@ def preparer_python():
         executer([str(python), "-m", "pip", "install", "--disable-pip-version-check",
                   "-r", str(exigences)])
         # Aucun marqueur de succes si l'installation a echoue.
-        executer([str(python), "-c", "import pygame, psycopg"])
+        executer([str(python), "-c", "import pygame, sqlite3"])
         marqueur.write_text(empreinte, encoding="utf-8")
     return python
 
