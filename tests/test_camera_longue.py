@@ -4,6 +4,7 @@ import unittest
 import reglages  # pas de vraie fenêtre pendant les tests (voir reglages.py)
 
 import pygame
+import base_test            # base SQLite temporaire (jamais les vraies sauvegardes)
 import config
 from camera import Camera
 from niveau import Niveau
@@ -11,6 +12,9 @@ from jeu import Jeu
 
 
 class TestCameraLongue(unittest.TestCase):
+    def setUp(self):
+        base_test.base_vierge()      # aucune ancienne sauvegarde ne perturbe le test
+
     def test_camera_seuil_centre_et_bords(self):
         cible = type("Cible", (), {"rect": pygame.Rect(0, 0, 64, 64)})()
         camera = Camera(960, 7680)

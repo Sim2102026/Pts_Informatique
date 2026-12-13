@@ -4,7 +4,10 @@ Chaque fichier de test commence par "import reglages", ce qui lance ce code.
 """
 import os
 import sys
-
+import os, sys
+RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if RACINE not in sys.path:
+    sys.path.insert(0, RACINE)
 # Pendant les tests, on ne veut pas de vraie fenêtre qui s'ouvre :
 # le pilote "dummy" fait semblant d'avoir un écran et des haut-parleurs.
 os.environ["SDL_VIDEODRIVER"] = "dummy"

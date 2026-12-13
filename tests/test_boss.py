@@ -1,10 +1,10 @@
 """Entrée réelle, combat, checkpoint et séparation des scènes."""
-import os
 import unittest
 
 import reglages  # pas de vraie fenêtre pendant les tests (voir reglages.py)
 
 import pygame
+import base_test            # base SQLite temporaire (jamais les vraies sauvegardes)
 import config
 import db
 from jeu import Jeu
@@ -22,9 +22,9 @@ def tomber_sur_tete(jeu):
 
 class TestBoss(unittest.TestCase):
     def setUp(self):
-        # Lancée AVANT chaque test. Sans DATABASE_URL, le jeu n'essaie pas
-        # de se connecter à la vraie base de données.
-        self.ancienne_url = os.environ.pop("DATABASE_URL", None)
+        # Lancée AVANT chaque test. Le jeu utilise une base SQLite temporaire,
+        # vide au départ : les vraies sauvegardes ne sont jamais touchées.
+        base_test.base_vierge()
         self.vraies_fonctions = []        # pour tout remettre en place après
         self.vrai_get_pressed = pygame.key.get_pressed
         self.jeu = Jeu()
@@ -35,13 +35,11 @@ class TestBoss(unittest.TestCase):
         pygame.key.get_pressed = self.vrai_get_pressed
         for module, nom, fonction in self.vraies_fonctions:
             setattr(module, nom, fonction)
-        if self.ancienne_url is not None:
-            os.environ["DATABASE_URL"] = self.ancienne_url
         pygame.quit()
 
     def remplacer(self, module, nom, fausse_fonction):
         """Remplace une fonction (par ex. db.sauvegarder) par une fausse pendant
-        un test, pour ne pas toucher à la vraie base de données."""
+        un test, pour observer les appels sans écrire dans la base."""
         self.vraies_fonctions.append((module, nom, getattr(module, nom)))
         setattr(module, nom, fausse_fonction)
 
@@ -189,6 +187,31 @@ class TestBoss(unittest.TestCase):
         self.assertTrue(self.jeu.selectionner_sauvegarde(2))
         self.assertTrue(self.jeu.scene == "salle_boss" and self.jeu.joueur.vies == 3)
         self.assertTrue(self.jeu.niveau.boss.vies == 3 and not self.jeu.niveau.declenche)
+
+    def test_sauvegarde_salle_boss_dans_la_vraie_base_sqlite(self):
+        # Même scénario, mais avec la vraie base SQLite temporaire (sans fausses fonctions).
+        self.jeu.joueur.score = 100
+        self.jeu.entrer_salle_boss()
+        self.jeu.slot_actif = 2
+        self.assertTrue(self.jeu.sauvegarder_automatiquement())
+        s = db.charger_sauvegarde(2)
+        self.assertEqual(s["niveau"], "salle_boss")
+        self.assertEqual(s["vies"], 3)                         # checkpoint : vies pleines
+        self.assertEqual((s["x"], s["y"]), self.jeu.niveau.position_depart)
+        self.assertTrue(self.jeu.selectionner_sauvegarde(2))
+        self.assertEqual(self.jeu.scene, "salle_boss")
+        self.assertEqual(self.jeu.niveau.boss.vies, 3)
+
+    def test_boss_vaincu_dans_la_vraie_base_sqlite(self):
+        self.jeu.entrer_salle_boss()
+        self.jeu.niveau.boss.vies = 0
+        self.jeu.joueur.score = 400
+        self.jeu.slot_actif = 1
+        self.assertTrue(self.jeu.sauvegarder_automatiquement())
+        self.assertEqual(db.charger_sauvegarde(1)["niveau"], "boss_vaincu")
+        self.assertTrue(self.jeu.selectionner_sauvegarde(1))
+        self.assertEqual(self.jeu.niveau.boss.etat, "vaincu")
+        self.assertEqual(len(self.jeu.niveau.arrivee), 1)
 
     def test_sauvegarde_boss_vaincu_ne_ressuscite_pas(self):
         self.jeu.sauvegarde_disponible = True
