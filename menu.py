@@ -102,7 +102,8 @@ class MenuFin(Menu):
 class MenuSauvegardes(Menu):
     """Écran de sélection des cinq emplacements de sauvegarde."""
 
-    def __init__(self, emplacements):
+    def __init__(self, emplacements, selection=0, message=""):
+        self.message = message
         self.emplacements = emplacements
         options = []
         for slot in range(1, 6):
@@ -125,6 +126,12 @@ class MenuSauvegardes(Menu):
         super().__init__("Choisir une sauvegarde", options)
         self.police = pygame.font.Font(None, 29)
         self.petite_police = pygame.font.Font(None, 26)
+        self.selection = min(selection, len(self.options) - 1)
+
+    def lignes_infos(self):
+        if self.message:
+            return [self.message]
+        return ["Entrée : charger le slot ou commencer une nouvelle partie"]
 
     def lignes_infos(self):
         return ["Entrée : charger le slot choisi ou commencer une nouvelle partie"]
@@ -133,6 +140,12 @@ class MenuSauvegardes(Menu):
     def dessiner(self, ecran):
         voile = pygame.Surface((config.LARGEUR, config.HAUTEUR), pygame.SRCALPHA)
         voile.fill((0, 0, 0, 205))
+        self.ecrire_centre(ecran, self.lignes_infos()[0], self.petite_police, GRIS, 205)
+        y = 195
+        for ligne in self.lignes_infos():
+            self.ecrire_centre(ecran, ligne, self.petite_police, GRIS, y)
+            y += 27
+
         ecran.blit(voile, (0, 0))
         self.ecrire_centre(ecran, self.titre, self.police_titre, BLANC, 125)
         self.ecrire_centre(ecran, self.lignes_infos()[0], self.petite_police, GRIS, 205)

@@ -35,6 +35,8 @@ class Jeu:
         self.temps_depuis_sauvegarde = 0.0
         self.sauvegarde_disponible = False
         self.slot_actif = None
+        self.slot_a_effacer = None
+
         try:
             db.initialiser_base()
             self.sauvegarde_disponible = True
@@ -141,7 +143,7 @@ class Jeu:
             self.sauvegarder_automatiquement()
             self.en_cours = False
 
-    def ouvrir_menu_sauvegardes(self, depuis_jeu=False):
+    def ouvrir_menu_sauvegardes(self, depuis_jeu=False, selection=0, message=""):
         """Affiche les cinq emplacements.
 
         depuis_jeu=False : depuis le menu principal.
@@ -160,9 +162,40 @@ class Jeu:
             self.afficher_message("Sauvegardes indisponibles (fichier de sauvegarde inaccessible)")
             return False
         self.menu_depuis_jeu = depuis_jeu
+        self.slot_a_effacer = None
         self.menu = MenuSauvegardes(emplacements)
         self.etat = "slots"
         return True
+
+    def effacer_slot_selectionne(self):
+        slot = self.menu.selection + 1
+        if slot > 5:
+            return
+        if not self.sauvegarde_disponible:
+            self.menu.message = "Sauvegardes indisponibles"
+            return
+        if self.menu.emplacements.get(slot) is None:
+            self.slot_a_effacer = None
+            self.menu.message = f"Le slot {slot} est déjà vide"
+            return
+        if self.slot_a_effacer != slot:
+            self.slot_a_effacer = slot
+            self.menu.message = (f"Appuie encore sur Suppr pour effacer le slot {slot} ""(autre touche : annuler)")
+            return
+        try:
+            db.supprimer_sauvegarde(slot)
+        except Exception:
+            self.slot_a_effacer = None
+            self.menu.message = "Effacement impossible"
+            return
+        message = f"Slot {slot} effacé"
+        if slot == self.slot_actif:
+                # Sinon la sauvegarde automatique recréerait aussitôt ce slot.
+            self.slot_actif = None
+            if self.menu_depuis_jeu:
+                    message += ". S : sauvegarder la partie en cours dans un slot"
+                    self.ouvrir_menu_sauvegardes(depuis_jeu=self.menu_depuis_jeu,selection=slot - 1, message=message)
+
 
     def selectionner_sauvegarde(self, slot):
         """Charge le slot choisi ou démarre une nouvelle partie dans ce slot vide."""
@@ -268,7 +301,15 @@ class Jeu:
                     if self.menu.selection < 5:
                         self.sauvegarder_dans_slot(self.menu.selection + 1)
                         self.reprendre_partie()
+                elif (self.etat == "slots"
+                      and evenement.key in (pygame.K_DELETE, pygame.K_BACKSPACE)):
+                    self.effacer_slot_selectionne()
                 else:
+                    # Toute autre touche annule une demande d'effacement en attente
+                    if self.slot_a_effacer is not None:
+                        self.slot_a_effacer = None
+                        if self.etat == "slots":
+                            self.menu.message = ""
                     # Dans un menu : c'est le menu qui décide quoi faire de la touche
                     action = self.menu.gerer_touche(evenement.key)
                     self.executer_action(action)
